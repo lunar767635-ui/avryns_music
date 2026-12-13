@@ -3,288 +3,375 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AVRYN MUSIC</title>
+<script src="https://sdk.scdn.co/spotify-player.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif}
-.sidebar{position:fixed;inset:0 auto 0 0;width:220px;background:#101010;border-right:1px solid #292929;padding:28px 20px}
-.logo{font-size:24px;font-weight:900;letter-spacing:-1px}
-.logo span{color:#777}
-.nav{margin-top:50px}
-.nav button{width:100%;display:block;text-align:left;background:none;border:0;color:#888;padding:15px;border-radius:9px;cursor:pointer;font-size:14px}
-.nav button:hover,.nav button.active{background:#252525;color:white}
-.main{margin-left:220px;padding:35px 5% 150px}
-.top{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:30px}
-.profile{border:1px solid #333;border-radius:30px;padding:10px 17px;color:#aaa}
-.hero{margin-top:25px;padding:35px;border:1px solid #303030;border-radius:18px;background:linear-gradient(120deg,#252525,#090909)}
-.hero h2{font-size:38px;margin:10px 0}
-.muted{color:#888;font-size:13px}
-.search{display:flex;gap:10px;margin-top:25px}
-input{background:#181818;color:white;border:1px solid #333;border-radius:9px;padding:14px;outline:none}
-.search input{flex:1;min-width:0}
-button{cursor:pointer}
-.action{background:white;color:black;border:0;border-radius:9px;padding:13px 19px;font-weight:bold}
-.action:hover{background:#ccc}
-.section{margin-top:35px}
-.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:15px;margin-top:20px}
-.card{background:#151515;border:1px solid #292929;border-radius:12px;padding:12px;cursor:pointer;transition:.2s;min-width:0}
-.card:hover{background:#272727;transform:translateY(-3px)}
-.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#222}
-.card b{display:block;margin-top:10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card p{color:#888;font-size:12px;margin-bottom:8px}
-.card button{background:white;color:black;border:0;border-radius:7px;padding:9px;width:100%;font-weight:bold}
-.player{position:fixed;bottom:0;left:220px;right:0;height:100px;background:#111;border-top:1px solid #333;display:flex;align-items:center;justify-content:space-between;padding:15px 4%;gap:15px}
-.now{display:flex;align-items:center;gap:12px;min-width:0;width:30%}
-.now img{width:55px;height:55px;object-fit:cover;border-radius:8px;background:#222}
-.details{min-width:0}
-.details b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-.controls{display:flex;align-items:center;gap:18px}
-.controls button{background:none;color:white;border:0;font-size:20px}
-.controls .play{background:white;color:black;border-radius:50%;width:40px;height:40px}
-.volume{width:90px;padding:0;accent-color:white}
-#progress{width:100%;accent-color:white;cursor:pointer}
-.progressbox{width:28%;display:flex;align-items:center;gap:9px}
-.time{font-size:10px;color:#888;white-space:nowrap}
-.queue{border:1px solid #292929;border-radius:12px;padding:15px}
-.track{display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #292929;gap:10px;font-size:13px}
-.track:last-child{border:0}
-.track button{background:none;color:white;border:0}
-#status{margin-top:12px;color:#888;font-size:13px}
-@media(max-width:700px){
-.sidebar{width:65px;padding:20px 7px}
-.logo{font-size:11px;overflow:hidden}
-.nav button{font-size:0;text-align:center;padding:15px 2px}
-.nav button:first-letter{font-size:19px}
-.main{margin-left:65px;padding:20px 13px 140px}
-.player{left:65px;padding:10px;gap:8px}
-.now{width:35%}
-.now img{width:40px;height:40px}
-.progressbox{display:none}
-.volume{width:55px}
-.controls{gap:8px}
-.hero{padding:20px}
-.hero h2{font-size:29px}
+body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+header{height:75px;border-bottom:1px solid #252525;display:flex;align-items:center;justify-content:space-between;padding:0 7%;position:sticky;top:0;background:#080808;z-index:5}
+.logo{font-size:21px;font-weight:900;letter-spacing:4px}
+button{cursor:pointer;border:1px solid #444;background:#111;color:white;padding:12px 18px;border-radius:8px;font-weight:bold;transition:.2s}
+button:hover{background:#fff;color:#000}
+button:disabled{opacity:.4;cursor:not-allowed}
+main{max-width:1000px;margin:auto;padding:65px 25px 180px}
+.hero{margin-bottom:55px}
+.tag{color:#888;letter-spacing:4px;font-size:11px}
+h1{font-size:clamp(48px,9vw,90px);margin:15px 0 5px;letter-spacing:-5px}
+.sub{color:#999}
+.section-title{font-size:20px;margin:35px 0 18px}
+.search{display:flex;gap:10px}
+input{background:#111;border:1px solid #333;color:#fff;padding:15px;border-radius:8px;outline:none}
+input:focus{border-color:#aaa}
+#searchInput{flex:1;min-width:0}
+#results,#playlist{display:grid;gap:10px}
+.track{display:flex;align-items:center;gap:15px;padding:10px;border:1px solid #222;border-radius:10px;background:#101010}
+.track img{width:58px;height:58px;object-fit:cover;border-radius:6px;background:#222}
+.track-info{flex:1;min-width:0}
+.track-info strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-info small{display:block;color:#888;margin-top:5px}
+.track button{padding:10px 13px}
+.message{color:#888;padding:20px 0}
+#status{font-size:13px;color:#aaa;margin-top:12px}
+.player{position:fixed;bottom:0;left:0;right:0;background:#101010;border-top:1px solid #333;padding:15px 5%;z-index:10}
+.player-inner{max-width:1100px;margin:auto;display:flex;align-items:center;gap:20px}
+.now{display:flex;align-items:center;gap:12px;min-width:190px;flex:1}
+.now img{width:48px;height:48px;border-radius:5px;background:#222}
+.now strong{display:block;font-size:13px}
+.now small{color:#888}
+.controls{display:flex;align-items:center;gap:9px}
+.controls button{padding:9px 13px}
+.progress{display:flex;align-items:center;gap:10px;flex:2}
+.progress input{padding:0;width:100%;accent-color:white}
+.time{font-size:11px;color:#888;min-width:35px}
+.volume{width:90px;accent-color:white}
+@media(max-width:650px){
+ header{padding:0 18px}
+ main{padding:45px 17px 190px}
+ .player-inner{flex-wrap:wrap;gap:10px}
+ .now{min-width:60%;order:1}
+ .controls{order:2;margin-left:auto}
+ .progress{order:3;flex-basis:100%}
+ .volume{display:none}
+ h1{letter-spacing:-3px}
 }
 </style>
 </head>
 <body>
+<header>
+ <div class="logo">AVRYN.</div>
+ <button id="connectBtn" onclick="login()">CONNECT SPOTIFY</button>
+</header>
 
-<aside class="sidebar">
- <div class="logo">AVRYN<span> MUSIC.</span></div>
- <div class="nav">
-  <button class="active" onclick="home()">⌂ &nbsp; Home</button>
-  <button onclick="document.getElementById('search').focus()">⌕ &nbsp; Search</button>
-  <button onclick="showQueue()">♫ &nbsp; Playlist</button>
+<main>
+ <section class="hero">
+  <div class="tag">@AVRYN / YOUR MUSIC. YOUR SPACE.</div>
+  <h1>DISCOVER.</h1>
+  <div class="sub">Find your sound. Play it your way.</div>
+  <div id="status">Connect your Spotify Premium account to get started.</div>
+ </section>
+
+ <h2 class="section-title">Search music</h2>
+ <div class="search">
+  <input id="searchInput" placeholder="Search songs or artists..." />
+  <button onclick="searchMusic()">SEARCH</button>
  </div>
- <p class="muted" style="position:absolute;bottom:15px">AVRYN MUSIC © 2026</p>
-</aside>
-
-<main class="main">
- <div class="top">
-  <h1>Discover.</h1>
-  <div class="profile">@avryn</div>
- </div>
-
- <div class="hero">
-  <p class="muted">YOUR MUSIC. YOUR SPACE.</p>
-  <h2>Find your sound.</h2>
-  <p class="muted">Search songs and play previews without leaving this page.</p>
-  <div class="search">
-   <input id="search" placeholder="Search songs or artists..." onkeydown="if(event.key==='Enter')searchMusic()">
-   <button class="action" onclick="searchMusic()">SEARCH</button>
-  </div>
+ <div id="results" style="margin-top:18px">
+  <div class="message">Connect Spotify and search for a song.</div>
  </div>
 
- <div class="section">
-  <h2>Search results</h2>
-  <div id="status">Search for a song to get started.</div>
-  <div class="results" id="results"></div>
- </div>
-
- <div class="section" id="playlist">
-  <h2>Your playlist</h2>
-  <div class="queue" id="queue">
-   <p class="muted">Your saved songs will appear here.</p>
-  </div>
- </div>
+ <h2 class="section-title">Your playlist</h2>
+ <div id="playlist"><div class="message">Your saved songs will appear here.</div></div>
 </main>
 
 <div class="player">
- <div class="now">
-  <img id="cover" src="" alt="">
-  <div class="details">
-   <b id="song">Nothing playing</b>
-   <span class="muted" id="artist">Choose a song</span>
+ <div class="player-inner">
+  <div class="now">
+   <img id="cover" alt="" />
+   <div><strong id="songTitle">Nothing playing</strong><small id="songArtist">Choose a song</small></div>
   </div>
+  <div class="controls">
+   <button onclick="previous()">⏮</button>
+   <button onclick="togglePlay()" id="playBtn">▶</button>
+   <button onclick="next()">⏭</button>
+  </div>
+  <div class="progress">
+   <span class="time" id="elapsed">0:00</span>
+   <input type="range" id="seek" min="0" max="1000" value="0" oninput="seekTo(this.value)">
+   <span class="time" id="duration">0:00</span>
+  </div>
+  <input class="volume" type="range" min="0" max="100" value="70" oninput="setVolume(this.value)">
  </div>
-
- <div class="controls">
-  <button onclick="previous()">⏮</button>
-  <button class="play" id="play" onclick="togglePlay()">▶</button>
-  <button onclick="next()">⏭</button>
- </div>
-
- <div class="progressbox">
-  <span class="time" id="currentTime">0:00</span>
-  <input id="progress" type="range" min="0" max="100" value="0" oninput="seek(this.value)">
-  <span class="time" id="duration">0:00</span>
- </div>
-
- <input class="volume" type="range" min="0" max="1" step=".01" value=".8" oninput="audio.volume=this.value">
 </div>
 
-<audio id="audio"></audio>
-
 <script>
-const audio=document.getElementById('audio');
-let results=[];
-let playlist=[];
-let current=-1;
+const CLIENT_ID = "034cfc1032ca4ef3a9ebf8685f8e90b8";
+const REDIRECT_URI = "https://lunar767635-ui.github.io/avryns_music/";
+const SCOPES = [
+ "streaming",
+ "app-remote-control",
+ "user-read-email",
+ "user-read-private",
+ "user-read-playback-state",
+ "user-modify-playback-state"
+].join(" ");
 
-function timeFormat(s){
- if(!Number.isFinite(s))return '0:00';
- return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+let accessToken = null;
+let player = null;
+let deviceId = null;
+let currentTrack = null;
+let currentState = null;
+let playlist = JSON.parse(localStorage.getItem("avrynPlaylist") || "[]");
+
+const $ = id => document.getElementById(id);
+function status(message){ $("status").textContent = message; }
+function base64url(bytes){
+ return btoa(String.fromCharCode(...new Uint8Array(bytes)))
+  .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 }
+function randomString(length){
+ const bytes = crypto.getRandomValues(new Uint8Array(length));
+ return Array.from(bytes,b=>("0"+b.toString(16)).slice(-2)).join("");
+}
+
+async function login(){
+ const verifier = randomString(64);
+ const hashed = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier));
+ const challenge = base64url(hashed);
+ sessionStorage.setItem("spotify_verifier",verifier);
+ const params = new URLSearchParams({
+  client_id:CLIENT_ID,
+  response_type:"code",
+  redirect_uri:REDIRECT_URI,
+  code_challenge_method:"S256",
+  code_challenge:challenge,
+  scope:SCOPES
+ });
+ location.href = "https://accounts.spotify.com/authorize?"+params.toString();
+}
+
+async function exchangeCode(code){
+ const verifier = sessionStorage.getItem("spotify_verifier");
+ if(!verifier) throw new Error("Login session expired. Please connect again.");
+ const body = new URLSearchParams({
+  client_id:CLIENT_ID,
+  grant_type:"authorization_code",
+  code,
+  redirect_uri:REDIRECT_URI,
+  code_verifier:verifier
+ });
+ const response = await fetch("https://accounts.spotify.com/api/token",{
+  method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body
+ });
+ const data = await response.json();
+ if(!response.ok) throw new Error(data.error_description || data.error || "Spotify login failed.");
+ saveTokens(data);
+ sessionStorage.removeItem("spotify_verifier");
+ history.replaceState({},document.title,REDIRECT_URI);
+}
+
+function saveTokens(data){
+ accessToken = data.access_token;
+ localStorage.setItem("avrynAccessToken",accessToken);
+ localStorage.setItem("avrynExpiresAt",Date.now()+data.expires_in*1000);
+ if(data.refresh_token) localStorage.setItem("avrynRefreshToken",data.refresh_token);
+}
+
+async function getToken(){
+ const expires = Number(localStorage.getItem("avrynExpiresAt") || 0);
+ const saved = localStorage.getItem("avrynAccessToken");
+ if(saved && Date.now() < expires-60000){
+  accessToken=saved; return accessToken;
+ }
+ const refresh = localStorage.getItem("avrynRefreshToken");
+ if(!refresh) throw new Error("Please connect Spotify again.");
+ const response = await fetch("https://accounts.spotify.com/api/token",{
+  method:"POST",
+  headers:{"Content-Type":"application/x-www-form-urlencoded"},
+  body:new URLSearchParams({
+   client_id:CLIENT_ID,
+   grant_type:"refresh_token",
+   refresh_token:refresh
+  })
+ });
+ const data = await response.json();
+ if(!response.ok) throw new Error("Spotify session expired. Please reconnect.");
+ saveTokens(data);
+ return accessToken;
+}
+
+async function api(url,options={}){
+ const token = await getToken();
+ const response = await fetch("https://api.spotify.com/v1"+url,{
+  ...options,
+  headers:{
+   Authorization:"Bearer "+token,
+   "Content-Type":"application/json",
+   ...(options.headers||{})
+  }
+ });
+ if(response.status===204) return null;
+ const data = await response.json();
+ if(!response.ok) throw new Error(data.error?.message || "Spotify request failed.");
+ return data;
+}
+
+window.onSpotifyWebPlaybackSDKReady = async () => {
+ try{
+  player = new Spotify.Player({
+   name:"Avryn Music",
+   volume:0.7,
+   getOAuthToken: async callback => {
+    try{callback(await getToken());}
+    catch(e){status(e.message);}
+   }
+  });
+
+  player.addListener("ready",({device_id})=>{
+   deviceId=device_id;
+   $("connectBtn").textContent="SPOTIFY CONNECTED";
+   status("Spotify connected. Search for a song.");
+  });
+
+  player.addListener("not_ready",()=>status("Spotify player disconnected."));
+  player.addListener("player_state_changed",state=>{
+   if(!state)return;
+   currentState=state;
+   currentTrack=state.track_window.current_track;
+   showCurrentTrack(currentTrack);
+   $("playBtn").textContent=state.paused?"▶":"Ⅱ";
+   $("seek").max=state.duration;
+   $("seek").value=state.position;
+   $("elapsed").textContent=formatTime(state.position);
+   $("duration").textContent=formatTime(state.duration);
+  });
+
+  player.addListener("initialization_error",e=>status(e.message));
+  player.addListener("authentication_error",e=>status(e.message));
+  player.addListener("account_error",e=>status("Spotify Premium is required for browser playback."));
+  player.addListener("playback_error",e=>status(e.message));
+
+  await player.connect();
+ }catch(e){status(e.message);}
+};
 
 async function searchMusic(){
- const q=document.getElementById('search').value.trim();
- if(!q)return;
-
- document.getElementById('status').textContent='Searching...';
- document.getElementById('results').innerHTML='';
-
+ const query=$("searchInput").value.trim();
+ if(!query)return;
  try{
-  const url='https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&entity=song&limit=30';
-  const response=await fetch(url);
-  if(!response.ok)throw Error('Search failed');
-  const data=await response.json();
-  results=data.results.filter(x=>x.previewUrl);
-
-  document.getElementById('status').textContent=
-   results.length?results.length+' songs found. Click PLAY to listen.':'No playable previews found.';
-
-  displayResults();
- }catch(e){
-  document.getElementById('status').textContent='Could not search. Check your internet connection.';
- }
+  status("Searching Spotify...");
+  const data=await api("/search?"+new URLSearchParams({q:query,type:"track",limit:15}));
+  renderTracks(data.tracks.items,$("results"));
+  status("Search complete.");
+ }catch(e){status(e.message);}
 }
 
-function displayResults(){
- const box=document.getElementById('results');
- box.innerHTML='';
-
- results.forEach((track,i)=>{
-  const card=document.createElement('div');
-  card.className='card';
-
-  const img=document.createElement('img');
-  img.src=track.artworkUrl100.replace('100x100','300x300');
-  img.alt='Album artwork';
-
-  const title=document.createElement('b');
-  title.textContent=track.trackName;
-
-  const artist=document.createElement('p');
-  artist.textContent=track.artistName;
-
-  const play=document.createElement('button');
-  play.textContent='▶ PLAY';
-  play.onclick=()=>playTrack(track);
-
-  const add=document.createElement('button');
-  add.textContent='+ PLAYLIST';
-  add.style.marginTop='7px';
-  add.onclick=()=>addToPlaylist(track);
-
-  card.append(img,title,artist,play,add);
-  box.append(card);
- });
-}
-
-function playTrack(track){
- const index=playlist.findIndex(x=>x.trackId===track.trackId);
- if(index<0)playlist.push(track);
- current=playlist.findIndex(x=>x.trackId===track.trackId);
-
- audio.src=track.previewUrl;
- audio.play().catch(()=>{});
- document.getElementById('song').textContent=track.trackName;
- document.getElementById('artist').textContent=track.artistName;
- document.getElementById('cover').src=track.artworkUrl100;
- document.getElementById('play').textContent='Ⅱ';
- renderPlaylist();
-}
-
-function addToPlaylist(track){
- if(!playlist.some(x=>x.trackId===track.trackId)){
-  playlist.push(track);
-  renderPlaylist();
- }
-}
-
-function renderPlaylist(){
- const box=document.getElementById('queue');
- box.innerHTML='';
- if(!playlist.length){
-  box.innerHTML='<p class="muted">Your saved songs will appear here.</p>';
-  return;
- }
- playlist.forEach((track,i)=>{
-  const row=document.createElement('div');
-  row.className='track';
-  const name=document.createElement('span');
-  name.textContent=track.trackName+' — '+track.artistName;
-  const btn=document.createElement('button');
-  btn.textContent='▶';
-  btn.onclick=()=>playTrack(track);
-  row.append(name,btn);
-  box.append(row);
- });
-}
-
-function togglePlay(){
- if(!audio.src)return;
- if(audio.paused){
-  audio.play();
-  document.getElementById('play').textContent='Ⅱ';
- }else{
-  audio.pause();
-  document.getElementById('play').textContent='▶';
- }
-}
-
-function next(){
- if(!playlist.length)return;
- playTrack(playlist[(current+1)%playlist.length]);
-}
-function previous(){
- if(!playlist.length)return;
- playTrack(playlist[(current-1+playlist.length)%playlist.length]);
-}
-
-audio.addEventListener('ended',next);
-audio.addEventListener('play',()=>document.getElementById('play').textContent='Ⅱ');
-audio.addEventListener('pause',()=>document.getElementById('play').textContent='▶');
-
-audio.addEventListener('timeupdate',()=>{
- if(audio.duration){
-  document.getElementById('progress').value=audio.currentTime/audio.duration*100;
-  document.getElementById('currentTime').textContent=timeFormat(audio.currentTime);
-  document.getElementById('duration').textContent=timeFormat(audio.duration);
- }
+$("searchInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")searchMusic();
 });
 
-function seek(value){
- if(audio.duration)audio.currentTime=audio.duration*value/100;
+function renderTracks(tracks,container){
+ container.innerHTML="";
+ if(!tracks.length){container.innerHTML='<div class="message">No songs found.</div>';return;}
+ tracks.forEach(track=>{
+  const image=track.album.images?.[track.album.images.length-1]?.url || "";
+  const artists=track.artists.map(a=>a.name).join(", ");
+  const row=document.createElement("div");
+  row.className="track";
+  row.innerHTML=`
+   <img src="${image}" alt="">
+   <div class="track-info"><strong></strong><small></small></div>
+   <button class="play">PLAY</button>
+   <button class="save">＋</button>`;
+  row.querySelector("strong").textContent=track.name;
+  row.querySelector("small").textContent=artists+" · "+track.album.name;
+  row.querySelector(".play").onclick=()=>playTrack(track);
+  row.querySelector(".save").onclick=()=>saveTrack(track);
+  container.appendChild(row);
+ });
 }
-function showQueue(){
- document.getElementById('playlist').scrollIntoView({behavior:'smooth'});
+
+async function playTrack(track){
+ try{
+  if(!deviceId)throw new Error("Spotify player is still connecting. Wait a moment and try again.");
+  await player.activateElement();
+  await api("/me/player/play?device_id="+encodeURIComponent(deviceId),{
+   method:"PUT",body:JSON.stringify({uris:[track.uri]})
+  });
+  showCurrentTrack(track);
+  $("playBtn").textContent="Ⅱ";
+  status("Playing on Avryn Music.");
+ }catch(e){status(e.message);}
 }
-function home(){
- window.scrollTo({top:0,behavior:'smooth'});
+
+function showCurrentTrack(track){
+ if(!track)return;
+ $("songTitle").textContent=track.name;
+ $("songArtist").textContent=track.artists.map(a=>a.name).join(", ");
+ $("cover").src=track.album?.images?.[0]?.url || "";
 }
+
+async function togglePlay(){
+ try{
+  if(!player)throw new Error("Connect Spotify first.");
+  await player.activateElement();
+  await player.togglePlay();
+ }catch(e){status(e.message);}
+}
+async function next(){try{await player.nextTrack();}catch(e){status(e.message);}}
+async function previous(){try{await player.previousTrack();}catch(e){status(e.message);}}
+async function seekTo(value){
+ if(player && currentState)try{await player.seek(Number(value));}catch(e){status(e.message);}
+}
+async function setVolume(value){
+ if(player)try{await player.setVolume(Number(value)/100);}catch(e){}
+}
+function formatTime(ms){
+ const seconds=Math.floor(ms/1000);
+ return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+}
+function saveTrack(track){
+ if(playlist.some(t=>t.id===track.id))return;
+ playlist.push(track);
+ localStorage.setItem("avrynPlaylist",JSON.stringify(playlist));
+ renderPlaylist();
+}
+function renderPlaylist(){
+ if(!playlist.length){
+  $("playlist").innerHTML='<div class="message">Your saved songs will appear here.</div>';
+  return;
+ }
+ renderTracks(playlist,$("playlist"));
+}
+setInterval(()=>{
+ if(currentState && !currentState.paused){
+  const pos=Math.min(currentState.duration,currentState.position+1000);
+  $("seek").value=pos;
+  $("elapsed").textContent=formatTime(pos);
+  currentState.position=pos;
+ }
+},1000);
+
+async function start(){
+ renderPlaylist();
+ const params=new URLSearchParams(location.search);
+ const code=params.get("code");
+ const error=params.get("error");
+ if(error){status("Spotify login was cancelled.");history.replaceState({},document.title,REDIRECT_URI);return;}
+ try{
+  if(code)await exchangeCode(code);
+  if(localStorage.getItem("avrynRefreshToken") || localStorage.getItem("avrynAccessToken")){
+   await getToken();
+   $("connectBtn").textContent="CONNECTING...";
+   status("Connecting your Spotify player...");
+  }
+ }catch(e){
+  status(e.message);
+  localStorage.removeItem("avrynAccessToken");
+  localStorage.removeItem("avrynRefreshToken");
+ }
+}
+start();
 </script>
 </body>
 </html>
